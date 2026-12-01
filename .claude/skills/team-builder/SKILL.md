@@ -361,6 +361,7 @@ pkdx CLI または pokedex.db / champions.db が見つかりません。リポ�
 - `$SKILL_DIR/references/stat_thresholds.md` → 種族値ベンチマーク
 - `$SKILL_DIR/references/format_rules.md` → メカニクスルール
 - `$SKILL_DIR/references/items_abilities.md` → 持ち物・特性リファレンス
+- `$SKILL_DIR/references/role_evaluation.md` → 見せ合いベースの役割判定（ポケモン単位◎）・2メガ構築のハブ・1対1で見落としやすい要素・配分の決め方
 
 **Note**: タイプ相性は `$PKDX type-chart` および `$PKDX coverage` で計算可能。type.json の直接読み込みは不要。
 
@@ -935,6 +936,8 @@ $PKDX hbd "<name>" --nature "<nature>" --fixed-ev "_,0,_,0,_,<S_ev>" --version s
 ---
 
 ## Phase 6: 仮想敵分析
+
+> 仮想敵への役割は**型ごとではなくポケモン単位**で判定する（全型に勝てる場合のみ「役割あり」）。判定基準・見落としやすい要素・同居の扱いは `$SKILL_DIR/references/role_evaluation.md`、一括計算は `$REPO_ROOT/scripts/teamsim/`（README 参照）を使う。
 
 ### 6-1: メタデータ取得
 

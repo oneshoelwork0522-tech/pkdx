@@ -109,6 +109,7 @@ bin/
 
 scripts/
   sync_version.sh          # moon.mod → version.mbt バージョン同期
+  teamsim/                 # 構築×仮想敵の1対1対面シミュレーター (Python, pkdx damage を呼ぶ)。ポケモン単位の役割・選出の穴・同居・シナジーグラフ。README 参照
 
 box/                      # ユーザーデータ出力先（フォーク先でgit管理）
   teams/                   # team-builder出力 (.md)
@@ -255,6 +256,7 @@ SessionStart hook (`.claude/settings.json`) から呼ばれる 1-line JSON。
 - **`.claude/architecture.md`** — ユーザー入力 → skill → CLI → DB → 出力までの全パスを Mermaid ステートマシン / フローチャートで図示。skill の Phase 遷移、CLI dispatch、DB テーブルアクセス、payoff 内部ゲーム木、データ型の流れ。新機能を足す前にまずここを眺めて全体整合性を確認する。
 - **`.claude/skills/team-builder/references/bulk_theory.md`** — 耐久指数 HBD/(B+D) の導出、H=B+D 則、greedy 勾配法アルゴリズム、11n調整との関係、HP条件の根拠。`hbd` サブコマンドや努力値配分に関する質問はここを第一参照。
 - **`.claude/skills/team-builder/references/champions_sp.md`** — Champions SP システムの全仕様。EV/IV との同値性、+1 優位、性格補正境界、HBD 最適化差分、逆算アルゴリズム。Champions フォーマットのステータス計算に関する質問はここを第一参照。
+- **`.claude/skills/team-builder/references/role_evaluation.md`** — 見せ合いベース（ポケモン単位）の役割判定、2 メガ構築のハブ構造、1 対 1 で見落としやすい要素（じきゅうりょく＋強制交代、イカサマ、へんげんじざいのタイプ変化、同居、アイテムクローズ等）、配分・素早さの決め方。補完枠選び・仮想敵分析・構築記事の対処法を書くときの第一参照。一括計算は `scripts/teamsim/`。
 - **`.claude/skills/team-builder/references/format_rules.md`** — メガ/ダイマ/Z/テラスタル等のメカニクス定義
 - **`.claude/skills/team-builder/references/stat_thresholds.md`** — 種族値ベンチマーク・素早さティア
 - **`.claude/skills/team-builder/references/items_abilities.md`** — 道具・特性の考察用データ
