@@ -142,6 +142,13 @@ pub fn resolve_variable_power(
       } else {
         base_power
       }
+    // アクロバット: 持ち物を持っていない（--atk-item 未指定 / 消費済み）とき威力 2 倍。
+    "アクロバット" =>
+      if input.atk_item.length() == 0 {
+        base_power * 2
+      } else {
+        base_power
+      }
     "からげんき" =>
       // まひ / やけど / どく / もうどく のいずれかで 2x。ねむり・あくびは
       // 行動/発症前なので対象外 (本家挙動)。BadPoison(n) のカウンタは無視。

@@ -190,6 +190,14 @@ pub fn apply_atk_ability_power(
       } else {
         move_power
       }
+    // ほのおのたてがみ（メガカエンジシ）: ほのおタイプの技の威力が 1.5 倍
+    // （champout tokuseiinfo_syn 316）。
+    "ほのおのたてがみ" =>
+      if move_type == "ほのお" {
+        move_power * 3 / 2
+      } else {
+        move_power
+      }
     _ => move_power
   }
 }
@@ -332,6 +340,9 @@ pub fn get_def_ability_final(
   }
   match ability {
     "マルチスケイル" => 2048
+    // はどうのぼうご（メガルカリオZ）: 接触技で受けるダメージが半減
+    // （champout tokuseiinfo_syn 319）。HP に関係なく常時発動。
+    "はどうのぼうご" => if is_contact { 2048 } else { 0 }
     // プリズムアーマーはかたやぶりで無視されないため、かたやぶり実装時はフィルター/ハードロックと分岐を分けること。
     "フィルター" | "ハードロック" | "プリズムアーマー" =>
       if is_super_effective {

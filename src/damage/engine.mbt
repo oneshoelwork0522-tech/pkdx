@@ -1,6 +1,8 @@
 ///|
 /// Main damage calculation function.
 pub fn calc_damage(input : @model.DamageCalcInput) -> @model.DamageCalcResult {
+  // 確定急所技・メガソーラー等の入力正規化 (champions_rules.mbt)。
+  let input = normalize_special_rules(input)
   // 反射技 (カウンター / ミラーコート / メタルバースト / ほうふく) 分岐。
   // 通常の威力式は走らず、incoming で渡された相手の攻撃情報一式 (attacker /
   // move / ability / item / nature / rank / status / tera / crit) を Step1 と
@@ -277,6 +279,10 @@ pub fn calc_damage(input : @model.DamageCalcInput) -> @model.DamageCalcResult {
   if def_ability.length() > 0 && check_def_immunity(def_ability, move_type) {
     return immune_result(def_hp)
   }
+  // ふうせん（割れていない前提）: じめん技無効。
+  if item_grants_ground_immunity(def_item, move_type) {
+    return immune_result(def_hp)
+  }
 
   // Type resist from defender ability
   let type_resist_mult = if def_ability.length() > 0 {
@@ -307,6 +313,8 @@ pub fn calc_damage(input : @model.DamageCalcInput) -> @model.DamageCalcResult {
         force_contact=sr.force_contact,
       )
     }
+    // フェアリーオーラ（攻撃側・防御側どちらの所持でも 1 回だけ）。
+    p = fairy_aura_power(atk_ability, def_ability, move_type, p)
     if atk_item.length() > 0 {
       p = apply_type_boost_item(atk_item, move_type, p)
     }

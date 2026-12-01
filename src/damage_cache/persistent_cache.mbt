@@ -38,7 +38,12 @@
 /// v8: ちからずく の 1.3 倍を追加効果のある技だけに限定し、cache key 末尾へ
 /// `sheer_force_boost` を足して prefix を v7 にした。追加効果の無い技は旧実装
 /// では 1.3 倍の値が残る。key が変わっても schema を上げて一括 invalidate する。
-pub const SCHEMA_VERSION : Int = 8
+///
+/// v9: Champions 追加ルール (damage/champions_rules.mbt) — 確定急所技
+/// (トリックフラワー等) の自動急所、ふうせんの じめん 無効、アクロバットの
+/// 持ち物なし 2 倍、はどうのぼうご / ほのおのたてがみ / フェアリーオーラ /
+/// メガソーラー。key は不変で値の意味だけが変わるため一括 invalidate する。
+pub const SCHEMA_VERSION : Int = 9
 
 ///|
 const META_KEY_SCHEMA : String = "schema_version"
