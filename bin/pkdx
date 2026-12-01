@@ -48,9 +48,15 @@ mkdir -p "$CACHE_DIR"
 
 if command -v gh &>/dev/null; then
   gh release download "$VERSION" --repo "$REPO" --pattern "$BINARY_NAME" --dir "$CACHE_DIR" 2>/dev/null || true
-elif command -v curl &>/dev/null; then
+fi
+# gh が無い／失敗した場合は curl で取得（-f で 404 の HTML を保存しない）
+if [ ! -s "$BINARY" ] && command -v curl &>/dev/null; then
   URL="https://github.com/$REPO/releases/$VERSION/download/$BINARY_NAME"
-  curl -sL "$URL" -o "$BINARY" 2>/dev/null || true
+  if curl -sfL "$URL" -o "$BINARY.tmp" 2>/dev/null && [ -s "$BINARY.tmp" ]; then
+    mv -f "$BINARY.tmp" "$BINARY"
+  else
+    rm -f "$BINARY.tmp"
+  fi
 fi
 
 if [ -f "$BINARY" ]; then

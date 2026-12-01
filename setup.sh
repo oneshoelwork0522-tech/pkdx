@@ -195,35 +195,55 @@ if [ "$NEED_DOWNLOAD" = true ]; then
   mkdir -p "$CACHE_DIR"
   BINARY="$CACHE_DIR/$BINARY_NAME"
 
-  # Always re-download to ensure latest release
-  rm -f "$BINARY"
+  # Always re-download to ensure latest release.
+  # 新しいバイナリは一時ファイルに落とし、取得に成功した場合だけ置き換える
+  # （取得失敗時に既存バイナリを消してしまわないため）。
+  # `set -euo pipefail` 下でも途中の失敗でスクリプト全体が止まらないよう、
+  # 各取得手段は `|| true` で失敗を吸収し、次の手段へフォールバックする。
   {
     DOWNLOADED=false
+    TMP_DIR="$(mktemp -d)"
+    TMP_BIN="$TMP_DIR/$BINARY_NAME"
 
+    # 1) gh CLI（認証済み環境向け）
     if command -v gh &>/dev/null; then
-      if gh release download latest --repo "$REPO" --pattern "$BINARY_NAME" --dir "$CACHE_DIR" 2>/dev/null; then
+      if gh release download latest --repo "$REPO" --pattern "$BINARY_NAME" --dir "$TMP_DIR" 2>/dev/null \
+          && [ -s "$TMP_BIN" ]; then
         DOWNLOADED=true
       fi
     fi
 
+    # 2) releases/latest/download の固定 URL（プロキシ環境でもリダイレクトを curl が追従する）
     if [ "$DOWNLOADED" = false ] && command -v curl &>/dev/null; then
-      RELEASE_URL=$(curl -sI "https://github.com/$REPO/releases/latest" | grep -i "^location:" | tr -d '\r' | sed 's/.*\///')
+      if curl -sfL "https://github.com/$REPO/releases/latest/download/$BINARY_NAME" -o "$TMP_BIN" 2>/dev/null \
+          && [ -s "$TMP_BIN" ]; then
+        DOWNLOADED=true
+      fi
+    fi
+
+    # 3) Location ヘッダからタグ名を解決（従来方式）
+    if [ "$DOWNLOADED" = false ] && command -v curl &>/dev/null; then
+      RELEASE_URL=$( { curl -sI "https://github.com/$REPO/releases/latest" | grep -i "^location:" | tr -d '\r' | sed 's/.*\///'; } || true)
       if [ -n "$RELEASE_URL" ]; then
         URL="https://github.com/$REPO/releases/download/$RELEASE_URL/$BINARY_NAME"
-        if curl -sfL "$URL" -o "$BINARY" 2>/dev/null; then
+        if curl -sfL "$URL" -o "$TMP_BIN" 2>/dev/null && [ -s "$TMP_BIN" ]; then
           DOWNLOADED=true
         fi
       fi
     fi
 
-    if [ "$DOWNLOADED" = true ] && [ -f "$BINARY" ]; then
+    if [ "$DOWNLOADED" = true ]; then
+      mv -f "$TMP_BIN" "$BINARY"
       chmod +x "$BINARY"
       echo "  Downloaded to $BINARY"
+    elif [ -f "$BINARY" ]; then
+      echo "  Warning: download failed; keeping the existing cached binary ($BINARY)." >&2
     else
       echo "  Warning: No release found. You can build locally instead:"
       echo "    bash scripts/moon_build_native.sh"
       echo "  (requires MoonBit toolchain: bash scripts/install_moon.sh)"
     fi
+    rm -rf "$TMP_DIR"
   }
 fi
 
