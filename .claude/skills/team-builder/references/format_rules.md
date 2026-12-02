@@ -54,16 +54,18 @@
 | プリセット名 | 有効メカニクス | レギュレーション | 備考 |
 |-------------|---------------|-----------------|------|
 | SV ランクマ | terastal | — | 現行レギュレーション |
-| Pokemon Champions | terastal, mega | M-C | `--version champions --regulation M-C` |
+| Pokemon Champions | terastal, mega | M-D | `--version champions --regulation M-D` |
 | SWSH | gigantamax | — | 過去世代 |
 | SM/USUM | zmove, mega | — | 過去世代 |
 | バニラ | なし | — | メカニクスなし |
 
 ### Pokemon Champions 固有ルール
 
-- **レギュレーション制**: シーズンごとに使用可能ポケモンが変わる。現在は M-C（M-B の後継、M-B ⊆ M-C の純加算）
-- **M-C**: champions.db 収録の全エントリが使用可能（231 種・メガシンカ 82 形態を含む計 396 エントリ。M-B の 361 エントリから +35、削除なし）。正確なプールは DB が SSoT — `pkdx query "<名前>" --version champions` で在不在を確認する
-- **CLI**: `--version champions` で Champions 版データを使用。`--regulation M-C` を指定（`pkdx query --version champions` は champions.db に制限され、フォーマット外のポケモンは "not found" を返す）
+- **レギュレーション制**: シーズンごとに使用可能ポケモンが変わる。現在は M-D（M-C の後継、M-C ⊆ M-D の純加算。M-A / M-B / M-C は退役）
+- **M-D**: champions.db 収録の全エントリが使用可能（254 種・メガシンカ 88 形態を含む計 428 エントリ。M-C の 396 エントリから +32、削除なし。道具は 166 種から 178 種へ +12、削除なし）。データ元は champout v1.3.0。正確なプールは DB が SSoT — `pkdx query "<名前>" --version champions` で在不在を確認する
+  - M-D で追加されたポケモン: ブーピッグ / フライゴン / ザングース / ハブネーク / カクレオン / レジロック / レジアイス / レジスチル / ラティアス / ラティオス / ポリゴンＺ / ヒードラン / レジギガス / フリージオ / コバルオン / テラキオン / ビリジオン / レジエレキ / レジドラゴ / タギングル / カラミンゴ / ヘイラッシャ / シャリタツ（そったすがた / たれたすがた / のびたすがた）。フォームとしてメガラティアス / メガラティオス / メガヒードラン / メガシャリタツ（3 姿分）/ ゲッコウガ（きずなへんげ）
+  - M-D で追加された道具: こだわりハチマキ / こだわりメガネ / とつげきチョッキ / じゃくてんほけん / どくどくだま / かえんだま / ビビリだま / ものまねハーブ / ラティアスナイト / ラティオスナイト / ヒードラナイト / シャリタツナイト
+- **CLI**: `--version champions` で Champions 版データを使用。`--regulation M-D` を指定（`pkdx query --version champions` は champions.db に制限され、フォーマット外のポケモンは "not found" を返す）
 - **技・種族値**: Champions 独自の技性能・習得リストを使用（既存作品と異なる場合がある）
 - **メガシンカ**: Champions 新規メガを含む。チーム内1体のみ
 
@@ -91,6 +93,7 @@ CLI で `--version champions` 指定時、`--ev` オプションは SP として
 - 伝説: ミュウツー, ルギア, ホウオウ, etc.
 - 幻: ミュウ, セレビィ, etc.
 
-### Champions M-C
-- M-C リスト外のポケモンは使用不可（`pkdx query "<名前>" --version champions` が "not found" を返すかで確認可能）
-- 伝説・幻は M-C リストに含まれない
+### Champions M-D
+- M-D リスト外のポケモンは使用不可（`pkdx query "<名前>" --version champions` が "not found" を返すかで確認可能）
+- 伝説・幻は M-D リストに含まれない
+- 準伝説は M-D で一部のみ追加（レジ系 5 種 + レジギガス / ラティアス / ラティオス / ヒードラン / コバルオン / テラキオン / ビリジオン）。それ以外の準伝説（三鳥・三犬・ランドロス・カプ系 等）は含まれない
